@@ -1,0 +1,16 @@
+{
+  "name": "pos-store",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "types": "index.ts",
+  "scripts": {
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zustand": "^4.4.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.2.0"
+  }
+}
+

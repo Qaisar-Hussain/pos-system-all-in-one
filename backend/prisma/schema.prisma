@@ -1,0 +1,96 @@
+// This is your Prisma schema file for Vercel Postgres
+// Learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-py"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model for authentication
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  password  String
+  role      String   @default("cashier") // cashier, manager, admin
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sales     Sale[]
+  
+  @@map("users")
+}
+
+// Product model
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  price       Float
+  cost        Float?   // Cost price for profit calculation
+  sku         String?  @unique
+  barcode     String?  @unique
+  category    String?
+  imageUrl    String?
+  stock       Int      @default(0)
+  minStock    Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  saleItems   SaleItem[]
+  
+  @@map("products")
+}
+
+// Sale model
+model Sale {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  total       Float
+  subtotal    Float
+  tax         Float     @default(0)
+  discount    Float     @default(0)
+  paymentMethod String  // cash, card, mobile_payment
+  status      String    @default("completed") // completed, refunded, cancelled
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  items       SaleItem[]
+  
+  @@map("sales")
+}
+
+// Sale Item model
+model SaleItem {
+  id          String   @id @default(uuid())
+  saleId      String
+  sale        Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  quantity    Int
+  price       Float    // Price at time of sale
+  subtotal    Float
+  createdAt   DateTime @default(now())
+  
+  @@map("sale_items")
+}
+
+// Inventory Transaction model
+model InventoryTransaction {
+  id          String   @id @default(uuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  type        String   // purchase, sale, adjustment, return
+  quantity    Int
+  previousStock Int
+  newStock    Int
+  notes       String?
+  createdAt   DateTime @default(now())
+  createdBy   String?
+  
+  @@map("inventory_transactions")
+}
+
